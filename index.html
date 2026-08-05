@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ttvpntt</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,sans-serif}
+        html,body{height:100%;overflow:hidden;position:fixed;width:100%}
+        body{background:#0a0a0a;display:flex;justify-content:center;align-items:center;padding:6px}
+        .card{position:relative;z-index:1;background:rgba(10,10,20,0.75);backdrop-filter:blur(20px);padding:8px;border-radius:12px;max-width:420px;width:100%;border:1px solid rgba(100,150,255,0.15);max-height:98vh;overflow-y:auto}
+        .card h1{color:#fff;font-size:16px;font-weight:900;text-align:center;background:linear-gradient(135deg,#6ec6ff,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .tabs{display:flex;gap:2px;margin:2px 0;flex-wrap:wrap;border-bottom:1px solid rgba(100,150,255,0.05);padding-bottom:2px;justify-content:center}
+        .tabs button{flex:0 1 auto;padding:2px 5px;border:0;border-radius:3px;background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.4);font-weight:600;font-size:7px;cursor:pointer}
+        .tabs button.active{background:rgba(110,198,255,0.1);color:#6ec6ff}
+        .tab{display:none;padding:2px 0}
+        .tab.active{display:block}
+        .vpn-block{background:rgba(0,0,0,0.3);border-radius:4px;padding:3px;margin:2px 0;border:1px solid rgba(100,150,255,0.05)}
+        .vpn-block .header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px}
+        .vpn-block .header .label{color:rgba(255,255,255,0.3);font-size:6px;text-transform:uppercase}
+        .vpn-status{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+        .dot-sm{width:5px;height:5px;border-radius:50%}
+        .dot-sm.off{background:#ff4444}
+        .dot-sm.on{background:#4caf50;animation:pulse 2s infinite}
+        .dot-sm.blocked{background:#ff9800;animation:blink 0.6s infinite alternate}
+        @keyframes pulse{0%{box-shadow:0 0 6px rgba(76,175,80,0.3)}50%{box-shadow:0 0 12px rgba(76,175,80,0.6)}100%{box-shadow:0 0 6px rgba(76,175,80,0.3)}}
+        @keyframes blink{0%{opacity:0.5;transform:scale(0.9)}100%{opacity:1;transform:scale(1.1)}}
+        .vpn-status .info{color:#fff;font-size:7px;font-weight:600}
+        .vpn-status .country{color:rgba(255,255,255,0.3);font-size:5px}
+        select.vpn-select{background:rgba(0,0,0,0.5);border:1px solid rgba(100,150,255,0.1);border-radius:2px;color:#fff;font-size:6px;padding:1px 2px;outline:0;cursor:pointer;max-width:40px}
+        .btn-sm{padding:1px 5px;border:0;border-radius:2px;font-weight:700;font-size:6px;cursor:pointer;color:#fff}
+        .btn-sm.off{background:linear-gradient(135deg,#e63946,#c62828)}
+        .btn-sm.on{background:linear-gradient(135deg,#4caf50,#2e7d32)}
+        .iframe-container{width:100%;height:150px;border-radius:4px;overflow:hidden;border:1px solid rgba(100,150,255,0.1);margin:2px 0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;flex-direction:column;color:rgba(255,255,255,0.1)}
+        .iframe-container iframe{width:100%;height:100%;border:0;display:none}
+        .iframe-container .vpn-msg{color:rgba(255,255,255,0.12);font-size:8px;text-align:center;padding:6px}
+        .iframe-container .vpn-msg .icon{font-size:16px;display:block;margin-bottom:2px}
+        .log{color:rgba(255,255,255,0.2);font-size:5px;padding:2px 4px;background:rgba(0,0,0,0.3);border-radius:2px;min-height:12px;text-align:center;margin:2px 0}
+        .fullscreen-btn{position:fixed;bottom:3px;right:3px;z-index:999;background:rgba(110,198,255,0.05);border:1px solid rgba(110,198,255,0.1);color:#6ec6ff;padding:2px 5px;border-radius:2px;font-size:5px;cursor:pointer}
+        .profile-block{background:rgba(0,0,0,0.3);border-radius:6px;padding:6px;margin:2px 0;border:1px solid rgba(100,150,255,0.05);text-align:center}
+        .profile-block .avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#6ec6ff,#a78bfa);display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;margin:0 auto 3px;font-weight:700;cursor:pointer}
+        .profile-block .avatar:hover{transform:scale(1.05);transition:0.3s}
+        .profile-block .name{color:#fff;font-size:12px;font-weight:700}
+        .profile-block .stats{display:flex;gap:4px;margin:3px 0;justify-content:center}
+        .profile-block .stats .stat{text-align:center}
+        .profile-block .stats .stat .num{color:#6ec6ff;font-size:10px;font-weight:700}
+        .profile-block .stats .stat .label{color:rgba(255,255,255,0.3);font-size:4px;text-transform:uppercase}
+        .profile-block .fav-countries{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;margin-top:3px}
+        .profile-block .fav-countries .flag{font-size:8px;background:rgba(255,255,255,0.05);padding:1px 4px;border-radius:6px;border:1px solid rgba(255,255,255,0.05)}
+        .profile-block .edit-btn{background:rgba(110,198,255,0.1);border:1px solid rgba(110,198,255,0.2);color:#6ec6ff;padding:1px 10px;border-radius:8px;font-size:5px;cursor:pointer;margin-top:3px}
+        .settings-item{display:flex;justify-content:space-between;align-items:center;padding:2px 4px;background:rgba(255,255,255,0.02);border-radius:3px;margin:1px 0}
+        .settings-item .label{color:rgba(255,255,255,0.4);font-size:6px}
+        .settings-item .toggle{width:18px;height:10px;border-radius:5px;background:#2a2a2a;cursor:pointer;position:relative;transition:0.3s}
+        .settings-item .toggle.on{background:#4caf50}
+        .settings-item .toggle .circle{width:8px;height:8px;border-radius:50%;background:#fff;position:absolute;top:1px;left:1px;transition:0.3s}
+        .settings-item .toggle.on .circle{left:9px}
+        .settings-item .btn-restart{background:rgba(110,198,255,0.15);border:1px solid rgba(110,198,255,0.2);color:#6ec6ff;padding:0 6px;border-radius:2px;font-size:5px;cursor:pointer}
+        .settings-item .btn-test{background:rgba(76,175,80,0.15);border:1px solid rgba(76,175,80,0.2);color:#4caf50;padding:0 6px;border-radius:2px;font-size:5px;cursor:pointer}
+        .settings-item .btn-reset{background:rgba(255,68,68,0.15);border:1px solid rgba(255,68,68,0.2);color:#ff4444;padding:0 6px;border-radius:2px;font-size:5px;cursor:pointer}
+        .list-container{background:rgba(0,0,0,0.3);border-radius:4px;padding:3px;margin:2px 0;border:1px solid rgba(100,150,255,0.05)}
+        .list-container .list-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+        .list-container .list-header .title{color:rgba(255,255,255,0.3);font-size:6px;text-transform:uppercase}
+        .list-container .list-header .count{color:rgba(255,255,255,0.15);font-size:5px}
+        .list-item{display:flex;justify-content:space-between;align-items:center;padding:1px 3px;background:rgba(255,255,255,0.02);border-radius:2px;margin:1px 0}
+        .list-item .site{color:rgba(255,255,255,0.5);font-size:6px}
+        .list-item .del{color:#ff4444;cursor:pointer;font-size:6px;font-weight:700;background:0;border:0}
+        .add-input{display:flex;gap:2px;margin:2px 0}
+        .add-input input{flex:1;padding:1px 3px;border-radius:2px;border:1px solid rgba(100,150,255,0.1);background:rgba(0,0,0,0.4);color:#fff;font-size:6px;outline:0}
+        .add-input button{padding:1px 6px;border:0;border-radius:2px;font-weight:700;font-size:6px;cursor:pointer;color:#fff}
+        .add-input .add-black{background:linear-gradient(135deg,#ff4444,#cc0000)}
+        .add-input .add-white{background:linear-gradient(135deg,#4caf50,#2e7d32)}
+    </style>
+</head>
+<body>
+<div class="card"><h1> Ttvpntt</h1>
+<div class="tabs"><button class="active" onclick="switchTab('profile')"></button><button onclick="switchTab('vpn')"></button><button onclick="switchTab('lists')"></button><button onclick="switchTab('settings')"></button><button onclick="switchTab('admin')"></button></div>
+<div class="tab active" id="tab-profile"><div class="profile-block"><div class="avatar" id="profileAvatar" onclick="changeAvatar()"></div><div class="name" id="profileName"></div><div class="stats"><div class="stat"><div class="num" id="statConnections">0</div><div class="label">.</div></div><div class="stat"><div class="num" id="statTime">0</div><div class="label"></div></div><div class="stat"><div class="num" id="statBlocks">0</div><div class="label"></div></div></div><div class="fav-countries" id="favCountries"></div><button class="edit-btn" onclick="editProfile()"></button></div><div class="log"> </div></div>
+<div class="tab" id="tab-vpn"><div class="vpn-block"><div class="header"><span class="label"> YouTube</span><div class="vpn-status"><div class="dot-sm off" id="ytDot"></div><span class="info" id="ytInfo"></span><span class="country" id="ytCountry">—</span><select class="vpn-select" id="ytSelect"><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option></select><button class="btn-sm off" id="ytBtn" onclick="toggleAppVPN('yt')"></button></div></div></div>
+<div class="vpn-block"><div class="header"><span class="label"> TikTok</span><div class="vpn-status"><div class="dot-sm off" id="ttDot"></div><span class="info" id="ttInfo"></span><span class="country" id="ttCountry">—</span><select class="vpn-select" id="ttSelect"><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option></select><button class="btn-sm off" id="ttBtn" onclick="toggleAppVPN('tt')"></button></div></div></div>
+<div class="vpn-block"><div class="header"><span class="label"> GPT</span><div class="vpn-status"><div class="dot-sm off" id="gptDot"></div><span class="info" id="gptInfo"></span><span class="country" id="gptCountry">—</span><select class="vpn-select" id="gptSelect"><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option></select><button class="btn-sm off" id="gptBtn" onclick="toggleAppVPN('gpt')"></button></div></div></div>
+<div class="vpn-block"><div class="header"><span class="label"> Facebook</span><div class="vpn-status"><div class="dot-sm off" id="fbDot"></div><span class="info" id="fbInfo"></span><span class="country" id="fbCountry">—</span><select class="vpn-select" id="fbSelect"><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option></select><button class="btn-sm off" id="fbBtn" onclick="toggleAppVPN('fb')"></button></div></div></div>
+<div class="vpn-block"><div class="header"><span class="label"> Instagram</span><div class="vpn-status"><div class="dot-sm off" id="igDot"></div><span class="info" id="igInfo"></span><span class="country" id="igCountry">—</span><select class="vpn-select" id="igSelect"><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option></select><button class="btn-sm off" id="igBtn" onclick="toggleAppVPN('ig')"></button></div></div></div>
+<div class="vpn-block"><div class="header"><span class="label"> Telegram</span><div class="vpn-status"><div class="dot-sm off" id="tgDot"></div><span class="info" id="tgInfo"></span><span class="country" id="tgCountry">—</span><select class="vpn-select" id="tgSelect"><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option></select><button class="btn-sm off" id="tgBtn" onclick="toggleAppVPN('tg')"></button></div></div></div>
+<div class="vpn-block"><div class="header"><span class="label"> Roblox</span><div class="vpn-status"><div class="dot-sm off" id="rbDot"></div><span class="info" id="rbInfo"></span><span class="country" id="rbCountry">—</span><select class="vpn-select" id="rbSelect"><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option></select><button class="btn-sm off" id="rbBtn" onclick="toggleAppVPN('rb')"></button></div></div></div>
+<div class="log" id="vpnLog"> </div></div>
+<div class="tab" id="tab-lists"><div class="list-container"><div class="list-header"><span class="title"> </span><span class="count" id="blackCount">0</span></div><div class="add-input"><input id="blackInput" placeholder="..."><button class="add-black" onclick="addToList('black')"></button></div><div id="blackList"></div></div><div class="list-container"><div class="list-header"><span class="title"> </span><span class="count" id="whiteCount">0</span></div><div class="add-input"><input id="whiteInput" placeholder="..."><button class="add-white" onclick="addToList('white')"></button></div><div id="whiteList"></div></div><div class="log"> </div></div>
+<div class="tab" id="tab-settings"><div class="settings-item"><span class="label"> </span><div class="toggle on" id="themeToggle" onclick="toggleTheme()"><div class="circle"></div></div></div><div class="settings-item"><span class="label"> </span><div class="toggle on" id="notifToggle" onclick="toggleNotif()"><div class="circle"></div></div></div><div class="settings-item"><span class="label"> </span><div class="toggle off" id="autoToggle" onclick="toggleAuto()"><div class="circle"></div></div></div><div class="settings-item"><span class="label"> </span><select id="langSelect" style="background:rgba(0,0,0,0.5);border:1px solid rgba(100,150,255,0.1);border-radius:2px;color:#fff;font-size:6px;padding:1px 3px;outline:0;cursor:pointer" onchange="changeLang()"><option value="ru"></option><option value="en"></option><option value="zh"></option></select></div><div class="settings-item"><span class="label"> </span><button class="btn-restart" onclick="restartApp()"></button></div><div class="settings-item"><span class="label"> Test</span><button class="btn-test" onclick="testAll()"></button></div><div class="settings-item"><span class="label"> </span><button class="btn-reset" onclick="resetAll()"></button></div><div class="log" id="settingsLog"> </div></div>
+<div class="tab" id="tab-admin"><div class="log" id="adminLog"> </div></div>
+</div><button class="fullscreen-btn" onclick="goFullscreen()"></button>
+<script>
+function switchTab(t){document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));document.getElementById('tab-'+t).classList.add('active');document.querySelector(`.tabs button[onclick="switchTab('${t}')"]`).classList.add('active');}
+function goFullscreen(){const e=document.documentElement;if(e.requestFullscreen){e.requestFullscreen();}else if(e.webkitRequestFullscreen){e.webkitRequestFullscreen();}}
+function toggleTheme(){const t=document.getElementById('themeToggle');t.classList.toggle('on');document.querySelector('.card').style.background=t.classList.contains('on')?'rgba(10,10,20,0.85)':'rgba(30,30,50,0.95)';document.getElementById('settingsLog').innerHTML=' ';setTimeout(()=>{document.getElementById('settingsLog').innerHTML=' ';},1500);}
+function toggleNotif(){const t=document.getElementById('notifToggle');t.classList.toggle('on');document.getElementById('settingsLog').innerHTML=' '+(t.classList.contains('on')?'':'');setTimeout(()=>{document.getElementById('settingsLog').innerHTML=' ';},1500);}
+function toggleAuto(){const t=document.getElementById('autoToggle');t.classList.toggle('on');document.getElementById('settingsLog').innerHTML=' '+(t.classList.contains('on')?'':'');setTimeout(()=>{document.getElementById('settingsLog').innerHTML=' ';},1500);}
+function changeLang(){const l=document.getElementById('langSelect').value;document.getElementById('settingsLog').innerHTML=' '+l;setTimeout(()=>{document.getElementById('settingsLog').innerHTML=' ';},1500);}
+function restartApp(){if(confirm('')){document.getElementById('settingsLog').innerHTML='...';setTimeout(()=>location.reload(),500);}}
+function testAll(){const log=document.getElementById('settingsLog');let r=[];r.push(document.querySelectorAll('.tabs button').length===5?' tabs':' tabs');r.push(document.querySelectorAll('.vpn-block').length===7?' vpn':' vpn');try{localStorage.setItem('test','ok');localStorage.removeItem('test');r.push(' storage');}catch(e){r.push(' storage');}log.innerHTML=' '+r.join(' ');setTimeout(()=>{log.innerHTML=' ';},3000);}
+function resetAll(){if(confirm('?')){localStorage.removeItem('ttvpn_black');localStorage.removeItem('ttvpn_white');localStorage.removeItem('ttvpn_profile');blackList=[];whiteList=[];loadProfile();renderProfile();renderLists();document.getElementById('settingsLog').innerHTML=' ';setTimeout(()=>{document.getElementById('settingsLog').innerHTML=' ';},2000);}}
+let profile={name:'',avatar:'',connections:0,time:0,blocks:0,favCountries:['','']};
+function loadProfile(){const p=localStorage.getItem('ttvpn_profile');if(p){const d=JSON.parse(p);profile.name=d.name||'';profile.avatar=d.avatar||'';profile.connections=d.connections||0;profile.time=d.time||0;profile.blocks=d.blocks||0;profile.favCountries=d.favCountries||['',''];}}
+function saveProfile(){localStorage.setItem('ttvpn_profile',JSON.stringify(profile));}
+function renderProfile(){document.getElementById('profileAvatar').textContent=profile.avatar;document.getElementById('profileName').textContent=profile.name;document.getElementById('statConnections').textContent=profile.connections;document.getElementById('statTime').textContent=profile.time;document.getElementById('statBlocks').textContent=profile.blocks;const fc=document.getElementById('favCountries');fc.innerHTML=profile.favCountries.map(f=>`<span class="flag">${f}</span>`).join('');}
+function changeAvatar(){const emojis=['','','','','','','','','',''];const idx=Math.floor(Math.random()*emojis.length);profile.avatar=emojis[idx];saveProfile();renderProfile();}
+function editProfile(){const newName=prompt('   :',profile.name);if(newName&&newName.trim()){profile.name=newName.trim();saveProfile();renderProfile();}}
+loadProfile();renderProfile();
+let blackList=[],whiteList=[];
+function loadLists(){const b=localStorage.getItem('ttvpn_black'),w=localStorage.getItem('ttvpn_white');if(b) blackList=JSON.parse(b);if(w) whiteList=JSON.parse(w);renderLists();}
+function saveLists(){localStorage.setItem('ttvpn_black',JSON.stringify(blackList));localStorage.setItem('ttvpn_white',JSON.stringify(whiteList));}
+function renderLists(){const bd=document.getElementById('blackList'),wd=document.getElementById('whiteList');bd.innerHTML='';wd.innerHTML='';blackList.forEach((s,i)=>{const d=document.createElement('div');d.className='list-item';d.innerHTML=`<span class="site"> ${s}</span><button class="del" onclick="removeFromList('black',${i})"></button>`;bd.appendChild(d);});whiteList.forEach((s,i)=>{const d=document.createElement('div');d.className='list-item';d.innerHTML=`<span class="site"> ${s}</span><button class="del" onclick="removeFromList('white',${i})"></button>`;wd.appendChild(d);});document.getElementById('blackCount').textContent=blackList.length;document.getElementById('whiteCount').textContent=whiteList.length;saveLists();}
+function addToList(type){const input=document.getElementById(type==='black'?'blackInput':'whiteInput');const site=input.value.trim().toLowerCase();if(!site)return;if(type==='black'){if(blackList.includes(site))return;blackList.push(site);}else{if(whiteList.includes(site))return;whiteList.push(site);}input.value='';renderLists();}
+function removeFromList(type,index){if(type==='black')blackList.splice(index,1);else whiteList.splice(index,1);renderLists();}
+loadLists();
+const apps=['yt','tt','gpt','fb','ig','tg','rb'],appUrls={yt:'https://www.youtube.com/embed/dQw4w9WgXcQ',tt:'https://www.tiktok.com/embed',gpt:'https://chat.openai.com',fb:'https://www.facebook.com/plugins/page.php',ig:'https://www.instagram.com/p/CxK1Xk0tP/embed',tg:'https://web.telegram.org',rb:'https://www.roblox.com/games/{}'};
+const ids={dot:['ytDot','ttDot','gptDot','fbDot','igDot','tgDot','rbDot'],info:['ytInfo','ttInfo','gptInfo','fbInfo','igInfo','tgInfo','rbInfo'],country:['ytCountry','ttCountry','gptCountry','fbCountry','igCountry','tgCountry','rbCountry'],btn:['ytBtn','ttBtn','gptBtn','fbBtn','igBtn','tgBtn','rbBtn'],select:['ytSelect','ttSelect','gptSelect','fbSelect','igSelect','tgSelect','rbSelect']};
+let vpnState={};apps.forEach(a=>vpnState[a]={active:false,country:''});
+function isBlocked(site){const s=site.toLowerCase();if(whiteList.length>0 && !whiteList.some(w=>s.includes(w)))return true;if(blackList.some(b=>s.includes(b)))return true;return false;}
+function toggleAppVPN(app){const v=vpnState[app];v.active=!v.active;const idx=apps.indexOf(app);const dot=document.getElementById(ids.dot[idx]),info=document.getElementById(ids.info[idx]),country=document.getElementById(ids.country[idx]),btn=document.getElementById(ids.btn[idx]),select=document.getElementById(ids.select[idx]);const container=document.getElementById(app+'Container'),frame=document.getElementById(app+'Frame'),msg=container?container.querySelector('.vpn-msg'):null,log=document.getElementById(app+'Log');if(v.active){const c=select.value;v.country=c;profile.connections++;saveProfile();renderProfile();if(isBlocked(appUrls[app])){dot.className='dot-sm blocked';info.textContent='';btn.textContent='';btn.className='btn-sm off';profile.blocks++;saveProfile();renderProfile();if(msg){msg.style.display='block';msg.innerHTML='<span class="icon"></span>';}if(frame){frame.style.display='none';frame.src='about:blank';}if(log)log.innerHTML=' ';v.active=false;return;}dot.className='dot-sm on';info.textContent='';country.textContent=c;btn.textContent='';btn.className='btn-sm on';if(msg)msg.style.display='none';if(frame){frame.style.display='block';frame.src=appUrls[app];}if(log)log.innerHTML=' '+c;}else{dot.className='dot-sm off';info.textContent='';country.textContent='—';btn.textContent='';btn.className='btn-sm off';if(msg){msg.style.display='block';msg.innerHTML='<span class="icon"></span>VPN';}if(frame){frame.style.display='none';frame.src='about:blank';}if(log)log.innerHTML=' ';}}
+apps.forEach(a=>{document.getElementById(ids.select[apps.indexOf(a)]).addEventListener('change',function(){if(vpnState[a].active){const c=this.value;vpnState[a].country=c;document.getElementById(ids.country[apps.indexOf(a)]).textContent=c;const log=document.getElementById(a+'Log');if(log)log.innerHTML=' '+c;}});});
+document.getElementById('vpnLog').innerHTML=' ';
+</script>
+</body>
+</html>
