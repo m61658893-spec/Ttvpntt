@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ttvpntt</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,sans-serif}
+        html,body{height:100%;overflow:hidden;position:fixed;width:100%}
+        body{background:#0a0a0a;display:flex;justify-content:center;align-items:center;padding:6px}
+        .card{position:relative;z-index:1;backdrop-filter:blur(20px);padding:8px;border-radius:12px;max-width:420px;width:100%;max-height:98vh;overflow-y:auto;transition:0.5s}
+        .card.bg1{background:rgba(10,10,20,0.75);border:1px solid rgba(100,150,255,0.15)}
+        .card.bg2{background:rgba(20,10,40,0.85);border:1px solid rgba(150,50,255,0.2)}
+        .card h1{color:#fff;font-size:16px;font-weight:900;text-align:center;background:linear-gradient(135deg,#6ec6ff,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .tabs{display:flex;gap:2px;margin:2px 0;flex-wrap:wrap;border-bottom:1px solid rgba(100,150,255,0.05);padding-bottom:2px;justify-content:center}
+        .tabs button{flex:0 1 auto;padding:2px 5px;border:0;border-radius:3px;background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.4);font-weight:600;font-size:7px;cursor:pointer}
+        .tabs button.active{background:rgba(110,198,255,0.1);color:#6ec6ff}
+        .tab{display:none;padding:2px 0}
+        .tab.active{display:block}
+        .vpn-block{background:rgba(0,0,0,0.3);border-radius:4px;padding:3px;margin:2px 0;border:1px solid rgba(100,150,255,0.05)}
+        .vpn-block .header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px}
+        .vpn-block .header .label{color:rgba(255,255,255,0.3);font-size:6px;text-transform:uppercase}
+        .vpn-status{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+        .dot-sm{width:5px;height:5px;border-radius:50%}
+        .dot-sm.off{background:#ff4444}
+        .dot-sm.on{background:#4caf50;animation:pulse 2s infinite}
+        @keyframes pulse{0%{box-shadow:0 0 6px rgba(76,175,80,0.3)}50%{box-shadow:0 0 12px rgba(76,175,80,0.6)}100%{box-shadow:0 0 6px rgba(76,175,80,0.3)}}
+        .vpn-status .info{color:#fff;font-size:7px;font-weight:600}
+        .vpn-status .country{color:rgba(255,255,255,0.3);font-size:5px}
+        select.vpn-select{background:rgba(0,0,0,0.5);border:1px solid rgba(100,150,255,0.1);border-radius:2px;color:#fff;font-size:6px;padding:1px 2px;outline:0;cursor:pointer;max-width:40px}
+        .btn-sm{padding:1px 5px;border:0;border-radius:2px;font-weight:700;font-size:6px;cursor:pointer;color:#fff}
+        .btn-sm.off{background:linear-gradient(135deg,#e63946,#c62828)}
+        .btn-sm.on{background:linear-gradient(135deg,#4caf50,#2e7d32)}
+        .log{color:rgba(255,255,255,0.2);font-size:5px;padding:2px 4px;background:rgba(0,0,0,0.3);border-radius:2px;min-height:12px;text-align:center;margin:2px 0}
+        .fullscreen-btn{position:fixed;bottom:3px;right:3px;z-index:999;background:rgba(110,198,255,0.05);border:1px solid rgba(110,198,255,0.1);color:#6ec6ff;padding:2px 5px;border-radius:2px;font-size:5px;cursor:pointer}
+        .settings-item{display:flex;justify-content:space-between;align-items:center;padding:2px 4px;background:rgba(255,255,255,0.02);border-radius:3px;margin:1px 0}
+        .settings-item .label{color:rgba(255,255,255,0.4);font-size:6px}
+        .settings-item .toggle{width:18px;height:10px;border-radius:5px;background:#2a2a2a;cursor:pointer;position:relative;transition:0.3s}
+        .settings-item .toggle.on{background:#4caf50}
+        .settings-item .toggle .circle{width:8px;height:8px;border-radius:50%;background:#fff;position:absolute;top:1px;left:1px;transition:0.3s}
+        .settings-item .toggle.on .circle{left:9px}
+        .settings-item .btn-restart{background:rgba(110,198,255,0.15);border:1px solid rgba(110,198,255,0.2);color:#6ec6ff;padding:0 6px;border-radius:2px;font-size:5px;cursor:pointer}
+        .settings-item .btn-test{background:rgba(76,175,80,0.15);border:1px solid rgba(76,175,80,0.2);color:#4caf50;padding:0 6px;border-radius:2px;font-size:5px;cursor:pointer}
+        .settings-item .btn-reset{background:rgba(255,68,68,0.15);border:1px solid rgba(255,68,68,0.2);color:#ff4444;padding:0 6px;border-radius:2px;font-size:5px;cursor:pointer}
+        .bg-preview{display:flex;gap:4px;margin:4px 0;justify-content:center}
+        .bg-preview .dot-bg{width:20px;height:20px;border-radius:4px;border:1px solid rgba(255,255,255,0.1);cursor:pointer;transition:0.3s}
+        .bg-preview .dot-bg:hover{transform:scale(1.1)}
+        .bg-preview .dot-bg.active{border-color:#6ec6ff;box-shadow:0 0 10px rgba(110,198,255,0.3)}
+        .bg-preview .dot-bg.d1{background:rgba(10,10,20,0.75)}
+        .bg-preview .dot-bg.d2{background:rgba(20,10,40,0.85)}
+        .profile-block{background:rgba(0,0,0,0.3);border-radius:6px;padding:6px;margin:3px 0;border:1px solid rgba(100,150,255,0.05);text-align:center}
+        .profile-block .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#6ec6ff,#a78bfa);display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;margin:0 auto 3px;font-weight:700;cursor:pointer}
+        .profile-block .avatar:hover{transform:scale(1.05);transition:0.3s}
+        .profile-block .name{color:#fff;font-size:11px;font-weight:700}
+        .profile-block .stats{display:flex;gap:4px;margin:3px 0;justify-content:center}
+        .profile-block .stats .stat{text-align:center}
+        .profile-block .stats .stat .num{color:#6ec6ff;font-size:9px;font-weight:700}
+        .profile-block .stats .stat .label{color:rgba(255,255,255,0.3);font-size:4px;text-transform:uppercase}
+        .profile-block .edit-btn{background:rgba(110,198,255,0.1);border:1px solid rgba(110,198,255,0.2);color:#6ec6ff;padding:1px 8px;border-radius:6px;font-size:5px;cursor:pointer;margin-top:2px}
+        .profile-block .edit-btn:hover{background:rgba(110,198,255,0.2)}
+        .fireflies{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
+        .firefly{position:absolute;width:3px;height:3px;border-radius:50%;background:#ff6b35;box-shadow:0 0 6px #ff6b35,0 0 12px #ff4500;animation:fly linear infinite,glow 2s ease-in-out infinite alternate}
+        @keyframes fly{0%{transform:translate(0,0) scale(1)}25%{transform:translate(30px,-20px) scale(1.2)}50%{transform:translate(-20px,40px) scale(0.8)}75%{transform:translate(40px,10px) scale(1.1)}100%{transform:translate(0,0) scale(1)}}
+        @keyframes glow{0%{opacity:0.3}100%{opacity:1}}
+        .firefly:nth-child(1){top:10%;left:10%;animation-duration:8s;animation-delay:0s}
+        .firefly:nth-child(2){top:30%;left:70%;animation-duration:6s;animation-delay:1s}
+        .firefly:nth-child(3){top:60%;left:20%;animation-duration:10s;animation-delay:0.5s}
+        .firefly:nth-child(4){top:80%;left:80%;animation-duration:7s;animation-delay:2s}
+        .firefly:nth-child(5){top:50%;left:50%;animation-duration:9s;animation-delay:1.5s}
+        .firefly:nth-child(6){top:20%;left:40%;animation-duration:5s;animation-delay:3s}
+        .firefly:nth-child(7){top:70%;left:30%;animation-duration:11s;animation-delay:0.2s}
+        .firefly:nth-child(8){top:40%;left:90%;animation-duration:6.5s;animation-delay:1.8s}
+        .firefly:nth-child(9){top:90%;left:10%;animation-duration:8.5s;animation-delay:2.5s}
+        .firefly:nth-child(10){top:15%;left:85%;animation-duration:7.5s;animation-delay:0.7s}
+        .firefly:nth-child(11){top:75%;left:60%;animation-duration:9.5s;animation-delay:1.2s}
+        .firefly:nth-child(12){top:45%;left:15%;animation-duration:6.8s;animation-delay:2.8s}
+    </style>
+</head>
+<body>
+<div class="fireflies"><div class="firefly"></div><div class="firefly"></div><div class="firefly"></div><div class="firefly"></div><div class="firefly"></div><div class="firefly"></div><div class="firefly"></div><div class="firefly"></div><div class="firefly"></div><div class="firefly"></div><div class="firefly"></div><div class="firefly"></div></div>
+<div class="card bg1" id="appCard"><h1> Ttvpntt</h1>
+<div class="tabs"><button class="active" onclick="switchTab('profile')"></button><button onclick="switchTab('vpn')"></button><button onclick="switchTab('settings')"></button></div>
+<div class="tab active" id="tab-profile"><div class="profile-block"><div class="avatar" id="profileAvatar" onclick="changeAvatar()"></div><div class="name" id="profileName"></div><div class="stats"><div class="stat"><div class="num" id="statConnections">0</div><div class="label">.</div></div><div class="stat"><div class="num" id="statTime">0</div><div class="label"></div></div><div class="stat"><div class="num" id="statLevel">1</div><div class="label"></div></div></div><button class="edit-btn" onclick="editProfile()"></button></div><div class="log"> </div></div>
+<div class="tab" id="tab-vpn">
+<div class="vpn-block"><div class="header"><span class="label"> YouTube</span><div class="vpn-status"><div class="dot-sm off" id="ytDot"></div><span class="info" id="ytInfo"></span><span class="country" id="ytCountry">—</span><select class="vpn-select" id="ytSelect"><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option></select><button class="btn-sm off" id="ytBtn" onclick="toggleVPN('yt','https://www.youtube.com')"></button></div></div></div>
+<div class="vpn-block"><div class="header"><span class="label"> TikTok</span><div class="vpn-status"><div class="dot-sm off" id="ttDot"></div><span class="info" id="ttInfo"></span><span class="country" id="ttCountry">—</span><select class="vpn-select" id="ttSelect"><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option></select><button class="btn-sm off" id="ttBtn" onclick="toggleVPN('tt','https://www.tiktok.com')"></button></div></div></div>
+<div class="vpn-block"><div class="header"><span class="label"> GPT</span><div class="vpn-status"><div class="dot-sm off" id="gptDot"></div><span class="info" id="gptInfo"></span><span class="country" id="gptCountry">—</span><select class="vpn-select" id="gptSelect"><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option></select><button class="btn-sm off" id="gptBtn" onclick="toggleVPN('gpt','https://chat.openai.com')"></button></div></div></div>
+<div class="vpn-block"><div class="header"><span class="label"> Telegram</span><div class="vpn-status"><div class="dot-sm off" id="tgDot"></div><span class="info" id="tgInfo"></span><span class="country" id="tgCountry">—</span><select class="vpn-select" id="tgSelect"><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option></select><button class="btn-sm off" id="tgBtn" onclick="toggleVPN('tg','https://web.telegram.org')"></button></div></div></div>
+<div class="vpn-block"><div class="header"><span class="label"> Roblox</span><div class="vpn-status"><div class="dot-sm off" id="rbDot"></div><span class="info" id="rbInfo"></span><span class="country" id="rbCountry">—</span><select class="vpn-select" id="rbSelect"><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option><option></option></select><button class="btn-sm off" id="rbBtn" onclick="toggleVPN('rb','https://www.roblox.com')"></button></div></div></div>
+<div class="log" id="vpnLog">  «»</div></div>
+<div class="tab" id="tab-settings">
+<div class="settings-item"><span class="label"> </span><div class="toggle on" id="themeToggle" onclick="toggleTheme()"><div class="circle"></div></div></div>
+<div class="settings-item"><span class="label"> </span><div class="toggle on" id="notifToggle" onclick="toggleNotif()"><div class="circle"></div></div></div>
+<div class="settings-item"><span class="label"> </span><div class="toggle off" id="autoToggle" onclick="toggleAuto()"><div class="circle"></div></div></div>
+<div class="settings-item"><span class="label"> </span><select id="langSelect" style="background:rgba(0,0,0,0.5);border:1px solid rgba(100,150,255,0.1);border-radius:2px;color:#fff;font-size:6px;padding:1px 3px;outline:0;cursor:pointer" onchange="changeLang()"><option value="ru"></option><option value="en"></option><option value="zh"></option></select></div>
+<div class="settings-item"><span class="label"> </span><div class="bg-preview"><div class="dot-bg d1 active" onclick="setBg('bg1')" title=""></div><div class="dot-bg d2" onclick="setBg('bg2')" title=""></div></div></div>
+<div class="settings-item"><span class="label"> </span><button class="btn-restart" onclick="restartApp()"></button></div>
+<div class="settings-item"><span class="label"> Test</span><button class="btn-test" onclick="testAll()"></button></div>
+<div class="settings-item"><span class="label"> </span><button class="btn-reset" onclick="resetAll()"></button></div>
+<div class="log" id="settingsLog"> </div></div>
+</div><button class="fullscreen-btn" onclick="goFullscreen()"></button>
+<script>
+let vpnStatus={}, profile={name:'',avatar:'',connections:0,time:0,level:1};
+function switchTab(t){document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));document.getElementById('tab-'+t).classList.add('active');document.querySelector(`.tabs button[onclick="switchTab('${t}')"]`).classList.add('active');}
+function goFullscreen(){const e=document.documentElement;if(e.requestFullscreen){e.requestFullscreen();}else if(e.webkitRequestFullscreen){e.webkitRequestFullscreen();}}
+function loadProfile(){const p=localStorage.getItem('ttvpn_profile');if(p){const d=JSON.parse(p);profile.name=d.name||'';profile.avatar=d.avatar||'';profile.connections=d.connections||0;profile.time=d.time||0;profile.level=d.level||1;}renderProfile();}
+function saveProfile(){localStorage.setItem('ttvpn_profile',JSON.stringify(profile));}
+function renderProfile(){document.getElementById('profileAvatar').textContent=profile.avatar;document.getElementById('profileName').textContent=profile.name;document.getElementById('statConnections').textContent=profile.connections;document.getElementById('statTime').textContent=profile.time;document.getElementById('statLevel').textContent=profile.level;}
+function changeAvatar(){const emojis=['','','','','','','','','','','','',''];profile.avatar=emojis[Math.floor(Math.random()*emojis.length)];saveProfile();renderProfile();}
+function editProfile(){const n=prompt(' :',profile.name);if(n&&n.trim()){profile.name=n.trim();saveProfile();renderProfile();}}
+function setBg(bg){document.getElementById('appCard').className='card '+bg;document.querySelectorAll('.bg-preview .dot-bg').forEach(d=>d.classList.remove('active'));document.querySelector(`.bg-preview .dot-bg.${bg.replace('bg','d')}`).classList.add('active');document.getElementById('settingsLog').innerHTML=' '+bg;setTimeout(()=>{document.getElementById('settingsLog').innerHTML=' ';},1500);}
+function toggleTheme(){const t=document.getElementById('themeToggle');t.classList.toggle('on');document.getElementById('settingsLog').innerHTML=' ';setTimeout(()=>{document.getElementById('settingsLog').innerHTML=' ';},1500);}
+function toggleNotif(){const t=document.getElementById('notifToggle');t.classList.toggle('on');document.getElementById('settingsLog').innerHTML=' '+(t.classList.contains('on')?'':'');setTimeout(()=>{document.getElementById('settingsLog').innerHTML=' ';},1500);}
+function toggleAuto(){const t=document.getElementById('autoToggle');t.classList.toggle('on');document.getElementById('settingsLog').innerHTML=' '+(t.classList.contains('on')?'':'');setTimeout(()=>{document.getElementById('settingsLog').innerHTML=' ';},1500);}
+function changeLang(){document.getElementById('settingsLog').innerHTML=' '+document.getElementById('langSelect').value;setTimeout(()=>{document.getElementById('settingsLog').innerHTML=' ';},1500);}
+function restartApp(){if(confirm('')){document.getElementById('settingsLog').innerHTML='...';setTimeout(()=>location.reload(),500);}}
+function testAll(){const log=document.getElementById('settingsLog');let r=[];r.push(document.querySelectorAll('.tabs button').length===3?' tabs':' tabs');r.push(document.querySelectorAll('.vpn-block').length===5?' vpn':' vpn');try{localStorage.setItem('test','ok');localStorage.removeItem('test');r.push(' storage');}catch(e){r.push(' storage');}log.innerHTML=' '+r.join(' ');setTimeout(()=>{log.innerHTML=' ';},3000);}
+function resetAll(){if(confirm('?')){localStorage.removeItem('ttvpn_profile');document.getElementById('settingsLog').innerHTML=' ';setTimeout(()=>{document.getElementById('settingsLog').innerHTML=' ';},2000);}}
+function toggleVPN(app,url){if(vpnStatus[app]){vpnStatus[app]=false;document.getElementById(app+'Dot').className='dot-sm off';document.getElementById(app+'Info').textContent='';document.getElementById(app+'Btn').textContent='';document.getElementById(app+'Btn').className='btn-sm off';document.getElementById(app+'Log').innerHTML=' ';document.getElementById('vpnLog').innerHTML=' VPN ';return;}vpnStatus[app]=true;profile.connections++;saveProfile();renderProfile();const c=document.getElementById(app+'Select').value;document.getElementById(app+'Dot').className='dot-sm on';document.getElementById(app+'Info').textContent='';document.getElementById(app+'Country').textContent=c;document.getElementById(app+'Btn').textContent='';document.getElementById(app+'Btn').className='btn-sm on';document.getElementById(app+'Log').innerHTML=' '+c;document.getElementById('vpnLog').innerHTML=' VPN ';window.open(url,'_blank');}
+const ids={dot:['ytDot','ttDot','gptDot','tgDot','rbDot'],info:['ytInfo','ttInfo','gptInfo','tgInfo','rbInfo'],country:['ytCountry','ttCountry','gptCountry','tgCountry','rbCountry'],btn:['ytBtn','ttBtn','gptBtn','tgBtn','rbBtn'],select:['ytSelect','ttSelect','gptSelect','tgSelect','rbSelect']};
+const apps=['yt','tt','gpt','tg','rb'];apps.forEach(a=>{document.getElementById(ids.select[apps.indexOf(a)]).addEventListener('change',function(){if(vpnStatus[a]){const c=this.value;document.getElementById(a+'Country').textContent=c;document.getElementById(a+'Log').innerHTML=' '+c;}});});
+loadProfile();
+</script>
+</body>
+</html>
